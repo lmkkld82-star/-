@@ -96,9 +96,9 @@ pre{direction:ltr;text-align:left;background:#1a2140;color:#e8eaf2;border-radius
           <div class="hint">على نفس الجوال (Termux): <b dir="ltr">http://localhost:20128</b> — أو رابط https لخادمك إن كان على الإنترنت.</div>
         </div>
         <div class="field">
-          <label for="key">مفتاح API</label>
+          <label for="key">مفتاح API (اختياري — اتركه فارغاً)</label>
           <input id="key" type="password" placeholder="sk-…" autocomplete="off">
-          <div class="hint">من لوحة OmniRoute ← API Keys. يُحفظ على هذا الجهاز فقط.</div>
+          <div class="hint">لا تحتاجه في التشغيل العادي. فقط إن فعّلت "طلب المفتاح" في لوحة OmniRoute.</div>
         </div>
         <div class="row">
           <button class="btn p" id="testBtn">حفظ واختبار الاتصال</button>
@@ -111,17 +111,16 @@ pre{direction:ltr;text-align:left;background:#1a2140;color:#e8eaf2;border-radius
     <section id="paneGuide" hidden>
       <div class="card">
         <ol class="steps">
-          <li>ثبّت تطبيق <b>Termux</b> من F-Droid (نسخة متجر Play قديمة).</li>
-          <li>افتح Termux وانسخ هذا الأمر (مرة واحدة فقط):
-            <pre>pkg update -y && pkg install -y nodejs-lts python build-essential git</pre>
+          <li>ثبّت تطبيق <b>Termux</b> من موقع F-Droid (لا تأخذه من متجر Play، نسخته هناك قديمة).</li>
+          <li><b>أول مرة فقط:</b> افتح Termux، اضغط "نسخ" هنا، الصق في Termux واضغط Enter، وانتظر حتى ينتهي (عدة دقائق):
+            <pre>pkg update -y && pkg install -y nodejs-lts python build-essential git && npx -y omniroute@latest</pre>
             <button class="copy">نسخ</button></li>
-          <li>شغّل OmniRoute (كل مرة تريد استخدامه):
+          <li><b>كل مرة بعدها:</b> افتح Termux والصق هذا فقط:
             <pre>npx -y omniroute@latest</pre>
             <button class="copy">نسخ</button>
-            <div class="hint">اترك Termux مفتوحاً في الخلفية، وأوقف "تحسين البطارية" له.</div></li>
-          <li>اضغط <b>فتح لوحة OmniRoute</b> في تبويب الاتصال، وأنشئ كلمة مرور للوحة.</li>
-          <li>من <b>Providers</b> اربط مزوّداً واحداً على الأقل (مثلاً Gemini أو Groq أو OpenRouter بمفتاحهم المجاني).</li>
-          <li>من <b>API Keys</b> أنشئ مفتاحاً وانسخه، ثم الصقه هنا في تبويب الاتصال واضغط <b>حفظ واختبار</b>.</li>
+            <div class="hint">اترك Termux مفتوحاً في الخلفية، ومن إعدادات الجوال أوقف "تحسين البطارية" له.</div></li>
+          <li>ارجع لهذه الصفحة واكتب سؤالك. إذا طلب المتصفح إذن "الشبكة المحلية" اضغط سماح.</li>
+          <li><b>اختياري لردود أقوى:</b> اضغط "فتح لوحة OmniRoute" ← Providers ← اربط مفتاحاً مجانياً (مثل Gemini أو Groq).</li>
         </ol>
         <div class="hint">على الكمبيوتر بدلاً من الجوال: <span dir="ltr">npm install -g omniroute && omniroute</span> ثم افتح هذه الصفحة من نفس الكمبيوتر.</div>
       </div>
@@ -142,7 +141,7 @@ pre{direction:ltr;text-align:left;background:#1a2140;color:#e8eaf2;border-radius
   let busy = false, controller = null;
 
   const base = () => cfg.url.replace(/\/+$/,'').replace(/\/v1$/,'');
-  const headers = () => ({'Content-Type':'application/json','Authorization':'Bearer '+cfg.key});
+  const headers = () => ({'Content-Type':'application/json','Authorization':'Bearer '+(cfg.key||'omniroute-local')});
 
   function setDot(state){ $('dot').className = 'dot' + (state?' '+state:''); }
   function showStatus(ok, text){ const s=$('status'); s.hidden=false; s.className='status '+(ok?'ok':'bad'); s.textContent=text; }
@@ -157,9 +156,7 @@ pre{direction:ltr;text-align:left;background:#1a2140;color:#e8eaf2;border-radius
   function render(){
     const c = $('chat'); c.innerHTML = '';
     if (!history.length){
-      c.innerHTML = '<div class="empty"><b>مرحباً 👋</b>' + (cfg.key
-        ? 'اكتب سؤالك بالأسفل.'
-        : 'ابدأ من <b>الإعدادات</b>: ضع عنوان OmniRoute ومفتاحك، أو افتح "طريقة التشغيل".') + '</div>';
+      c.innerHTML = '<div class="empty"><b>مرحباً 👋</b>اكتب سؤالك بالأسفل.<br>أول مرة؟ افتح <b>الإعدادات ← طريقة التشغيل</b> لتشغيل OmniRoute على جوالك.</div>';
       return;
     }
     history.forEach(m => c.appendChild(bubble(m)));
@@ -175,7 +172,8 @@ pre{direction:ltr;text-align:left;background:#1a2140;color:#e8eaf2;border-radius
 
   async function loadModels(){
     const r = await fetch(base()+'/v1/models', {headers: headers()});
-    if (r.status===401 || r.status===403) throw new Error('المفتاح مرفوض ('+r.status+'). انسخه من جديد من لوحة OmniRoute.');
+    if ((r.status===401 || r.status===403) && !cfg.key) return -1;
+    if (r.status===401 || r.status===403) throw new Error('المفتاح مرفوض ('+r.status+'). انسخه من جديد من لوحة OmniRoute، أو امسحه واترك الحقل فارغاً.');
     if (!r.ok) throw new Error('رد الخادم: '+r.status);
     const j = await r.json();
     const ids = (j.data||[]).map(x=>x.id).filter(Boolean).sort();
@@ -189,12 +187,11 @@ pre{direction:ltr;text-align:left;background:#1a2140;color:#e8eaf2;border-radius
     cfg.url = $('url').value.trim() || 'http://localhost:20128';
     cfg.key = $('key').value.trim();
     store.set('cfg', cfg);
-    if (!cfg.key){ showStatus(false,'ضع مفتاح API أولاً.'); return; }
     showStatus(true,'جارٍ الاتصال…');
     try{
       const n = await loadModels();
       setDot('ok');
-      showStatus(true, 'تم الاتصال ✓ — ' + (n ? n+' نموذج متاح.' : 'لا توجد نماذج بعد؛ اربط مزوّداً من لوحة OmniRoute.'));
+      showStatus(true, 'تم الاتصال ✓ — ' + (n>0 ? n+' نموذج متاح.' : 'سيختار OmniRoute النموذج تلقائياً. أغلق الإعدادات واكتب سؤالك.'));
       render();
     }catch(e){ setDot('bad'); showStatus(false, explain(e)); }
   }
@@ -203,7 +200,6 @@ pre{direction:ltr;text-align:left;background:#1a2140;color:#e8eaf2;border-radius
     const text = $('input').value.trim();
     if (busy){ controller && controller.abort(); return; }
     if (!text) return;
-    if (!cfg.key){ openSheet(); return; }
     $('input').value=''; autosize();
     history.push({role:'user', content:text});
     const reply = {role:'assistant', content:'…'};
@@ -273,7 +269,8 @@ pre{direction:ltr;text-align:left;background:#1a2140;color:#e8eaf2;border-radius
   });
 
   render();
-  if (cfg.key) loadModels().then(()=>setDot('ok')).catch(()=>setDot('bad')); else openSheet();
+  if (!store.get('seen', false)){ store.set('seen', true); openSheet(); tab(true); }
+  loadModels().then(()=>setDot('ok')).catch(()=>setDot('bad'));
 })();
 </script>
 </body>
