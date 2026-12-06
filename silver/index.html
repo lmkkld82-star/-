@@ -1007,6 +1007,7 @@ function fb(t){const a=document.createElement('textarea');a.value=t;a.style.cssT
 document.addEventListener('click',async e=>{
   const g=e.target.closest('[data-go]');if(g){if(sheet){closeSheet();try{if(history.state&&history.state.sheet)history.replaceState(null,'')}catch(x){}}go(g.dataset.go);return}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+  if(!sheet&&b.closest('#sheetRoot'))return;// a tap on a sheet that is already closing
   switch(a){
     case 'close':dismiss();break;
     case 'setui':UI[b.dataset.k]=b.dataset.v;render();break;
