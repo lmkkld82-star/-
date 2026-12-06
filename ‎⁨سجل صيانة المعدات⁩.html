@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>سجل صيانة المعدات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
@@ -207,7 +207,7 @@ const TASKS=['تنظيف','تشحيم','فحص كهرباء','تغيير فلت�
 const COND={ok:'يعمل',warn:'يعمل بملاحظات',down:'متوقف'};
 const ST={ok:'سليم',soon:'قريب الموعد',over:'متأخر',never:'لم تُسجل صيانة',fault:'عطل مفتوح'};
 
-let db=null,user=null,downloads=null,myId=null,canWrite=true,live=false;
+let db=null,user=null,downloads=null,myId=null,canWrite=true,live=false,LOCAL=false;
 const now0=new Date();
 const S={clients:new Map(),equip:new Map(),logs:[],byEq:new Map(),settings:{},names:{},view:'home',
   loaded:{c:false,e:false,l:false},eqClient:'',eqSearch:'',eqStatus:'',sheet:null,
@@ -427,7 +427,7 @@ function vAdmin(){
     <p class="small muted" style="margin:0">العميل والأجهزة المعلّمة بـ (مثال) للتجربة فقط.</p>
     <div id="demo-confirm"><button class="btn danger" data-act="ask-demo">حذف البيانات التجريبية</button></div></div>`:''}`;
 }
-function qrText(code){const u=(S.settings.baseUrl||'').trim().replace(/#.*$/,'');return u?`${u}#${code}`:`MNT:${code}`}
+function qrText(code){const u=(S.settings.baseUrl||(LOCAL&&location.protocol==='https:'?location.href:'')).trim().replace(/#.*$/,'');return u?`${u}#${code}`:`MNT:${code}`}
 function qrSvg(text,cell){if(!window.qrcode)return '<div class="small">QR غير متاح</div>';const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:cell||4,margin:2,scalable:true})}
 function mountStickers(){const box=$('#stick-prev');if(!box)return;
   const eqs=sortedEquip([...S.equip.values()].filter(e=>e.clientId===S.stickClient));
@@ -700,11 +700,49 @@ window.addEventListener('hashchange',()=>{hashDone='';checkHash()});
 function sub(path,cb,q){const ref=q||db.collection(path);ref.onSnapshot(cb,err=>{if(err&&err.code!=='revoked')toast('انقطع التحديث المباشر. أعد فتح الصفحة.')})}
 
 render();
+/* ---------- device-local mode (page opened outside claude.ai, e.g. GitHub Pages) ---------- */
+function localDb(){
+  const KEY='maint-local-v1',clone=v=>v===undefined?v:JSON.parse(JSON.stringify(v));
+  let data;try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){data={}}
+  const subs=new Set(),col=c=>data[c]||(data[c]={});
+  const emit=()=>subs.forEach(f=>{try{f()}catch(e){}});
+  const commit=fn=>{const before=JSON.stringify(data);fn();
+    try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){data=JSON.parse(before);const er=new Error('storage full');er.code='quota_exceeded';throw er}
+    emit()};
+  const listen=run=>{subs.add(run);setTimeout(run,0);return()=>subs.delete(run)};
+  window.addEventListener('storage',e=>{if(e.key!==KEY)return;try{data=JSON.parse(e.newValue)||{}}catch(x){data={}}emit()});
+  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const docRef=(c,id)=>({
+    set:async v=>commit(()=>{col(c)[id]=clone(v)}),
+    update:async v=>{if(!col(c)[id]){const er=new Error('not found');er.code='not_found';throw er}commit(()=>{col(c)[id]={...col(c)[id],...clone(v)}})},
+    delete:async()=>commit(()=>{delete col(c)[id]}),
+    onSnapshot:cb=>listen(()=>{const v=col(c)[id];cb({exists:!!v,id,data:()=>clone(v)})})});
+  const query=(c,ord,lim)=>({
+    orderBy:(f,dir)=>query(c,{f,dir},lim),limit:n=>query(c,ord,n),doc:id=>docRef(c,id),
+    add:async v=>{const id=uid();commit(()=>{col(c)[id]=clone(v)});return{id}},
+    onSnapshot:cb=>listen(()=>{let docs=Object.entries(col(c)).map(([id,v])=>({id,data:()=>clone(v)}));
+      if(ord){const k=ord.dir==='desc'?-1:1;docs.sort((a,b)=>{const x=a.data()[ord.f]??'',y=b.data()[ord.f]??'';return(x<y?-1:x>y?1:0)*k})}
+      if(lim)docs=docs.slice(0,lim);cb({docs})})});
+  return{collection:c=>query(c,null,0),doc:p=>{const i=p.indexOf('/');return docRef(p.slice(0,i),p.slice(i+1))}};
+}
+function localDownloads(){
+  const TYPES={html:'text/html;charset=utf-8',csv:'text/csv;charset=utf-8',json:'application/json'};
+  return{save:async({filename,data})=>{
+    const ext=String(filename).split('.').pop().toLowerCase();
+    const blob=data instanceof Blob?data:new Blob([data],{type:TYPES[ext]||'application/octet-stream'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}};
+}
+
 (async()=>{
-  if(!window.claude||!window.claude.use){$('#banner').innerHTML='<div class="banner">افتح هذه الصفحة من claude.ai حتى تُحفظ البيانات وتُشارك مع الفريق.</div>';return}
-  const [d,u,dl]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('downloads')]);
-  db=d;user=u;downloads=dl;
-  if(!db){$('#banner').innerHTML='<div class="banner">سجّل الدخول إلى claude.ai لعرض بيانات الصيانة وحفظها.</div>';return}
+  if(!window.claude||!window.claude.use){
+    LOCAL=true;db=localDb();downloads=localDownloads();
+    $('#banner').innerHTML='<div class="banner">البيانات محفوظة على هذا الجهاز فقط. للمشاركة مع الفريق افتح الصفحة من claude.ai.</div>';
+  }else{
+    const [d,u,dl]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('downloads')]);
+    db=d;user=u;downloads=dl;
+    if(!db){$('#banner').innerHTML='<div class="banner">سجّل الدخول إلى claude.ai لعرض بيانات الصيانة وحفظها.</div>';return}
+  }
   live=true;render();
   if(user){const me=await user.me();myId=me.id;S.myName=me.name||'';const cw=await user.can('data.write');if(cw===false)canWrite=false}
   sub('clients',s=>{S.clients=new Map(s.docs.map(x=>[x.id,{id:x.id,...x.data()}]));S.loaded.c=true;refresh()});
