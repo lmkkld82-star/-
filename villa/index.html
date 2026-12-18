@@ -802,7 +802,7 @@ try{var _r=localStorage.getItem(STORE);if(_r){var _p=JSON.parse(_r);loadObj(_p);
 if(!_r){var _keep=clone(S.settings);loadObj(clone(IMPORT));S.settings=Object.assign(_keep,{linkMig:true});}
 S.importStamp=IMPORT.at;
 migrate();
-try{var _st=localStorage.getItem(STORE+"set");if(_st)S.settings=Object.assign(clone(DSET),S.settings,JSON.parse(_st));}catch(e){}
+try{var _savedSet=localStorage.getItem(STORE+"set");if(_savedSet)S.settings=Object.assign(clone(DSET),S.settings,JSON.parse(_savedSet));}catch(e){}
 if(!S.settings.zeroOff){S.settings.showZeros=false;S.settings.zeroOff=true;}
 function lsSave(){try{localStorage.setItem(STORE,JSON.stringify({name:S.name,secs:S.secs,data:S.data,wp:S.wp,settings:S.settings,importStamp:S.importStamp||"",payMig:S.payMig||""}));localStorage.setItem(STORE+"set",JSON.stringify(S.settings));localStorage.setItem(STORE+"docs",JSON.stringify({u:S.docU,j:S.docJ}));}catch(e){}}
 

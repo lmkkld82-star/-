@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أدوات العمل والسفر</title>
+<meta name="description" content="تطبيقات ويب خفيفة تعمل من المتصفح: المبيعات، مصاريف البناء، الرواتب، صيانة المعدات، المساعد الذكي، وأدلة رحلة قوانغتشو.">
+<meta name="theme-color" content="#22305c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322305c'/%3E%3Cg fill='none' stroke='%23c9a24e' stroke-width='4'%3E%3Crect x='19' y='19' width='26' height='26'/%3E%3Crect x='19' y='19' width='26' height='26' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+<style>
+:root{
+  --navy:#22305c;--navy-2:#1a2549;--gold:#c9a24e;--gold-soft:#f5ecd8;
+  --ivory:#f5f2ec;--card:#fff;--ink:#1a2140;--muted:#6c7084;--line:#e7e2d7;
+  --font:"Tajawal",Tahoma,"Segoe UI",sans-serif;color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:12px}
+
+/* header: navy band with a thin gold eight-point star lattice */
+header{
+  background-color:var(--navy);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23c9a24e' stroke-opacity='.28' stroke-width='1'%3E%3Crect x='17' y='17' width='22' height='22'/%3E%3Crect x='17' y='17' width='22' height='22' transform='rotate(45 28 28)'/%3E%3Cpath d='M0 28h12.4M43.6 28H56M28 0v12.4M28 43.6V56'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);
+  background-position:center top;
+  color:#fff;
+  padding:calc(env(safe-area-inset-top,0px) + 44px) 20px 40px;
+}
+.wrap{max-width:720px;margin:0 auto}
+h1{margin:0;font-size:clamp(28px,7vw,38px);line-height:1.2;font-weight:800;letter-spacing:0}
+.lead{margin:10px 0 0;max-width:34em;color:rgba(255,255,255,.82);font-size:16px}
+
+main{padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 32px)}
+section{margin-top:24px}
+h2{margin:0 4px 10px;font-size:15px;font-weight:700;color:var(--muted)}
+.list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.list li+li{border-top:1px solid var(--line)}
+.app{display:flex;align-items:center;gap:14px;padding:14px 16px;text-decoration:none;min-height:84px}
+.app:hover{background:#fbf9f5}
+.app:active{background:var(--gold-soft)}
+.ico{flex:none;width:56px;height:56px;border-radius:14px;overflow:hidden;background:var(--navy);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.ico img{width:100%;height:100%;display:block}
+.ico svg{width:30px;height:30px}
+.txt{min-width:0;flex:1}
+.name{display:block;font-weight:800;font-size:17px;line-height:1.35}
+.desc{display:block;color:var(--muted);font-size:14px;line-height:1.5;margin-top:2px}
+.pwa{display:inline-block;margin-top:5px;font-size:12px;font-weight:700;color:#7a5d1d;background:var(--gold-soft);border-radius:8px;padding:1px 8px}
+.alt{display:block;padding:0 86px 14px 16px;margin-top:-8px;font-size:14px}
+.alt a{color:var(--navy);font-weight:700}
+
+footer{color:var(--muted);font-size:14px;padding:0 20px 40px}
+footer p{margin:0 auto;max-width:720px}
+footer a{color:var(--navy);font-weight:700}
+
+@media (min-width:760px){
+  header{padding-top:64px;padding-bottom:56px}
+  main{padding-top:16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>أدوات العمل والسفر</h1>
+    <p class="lead">تطبيقات تفتح من المتصفح مباشرة بدون تنزيل. لتثبيت أي تطبيق على الجوال: افتحه ثم اختر «إضافة إلى الشاشة الرئيسية» من قائمة المتصفح.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="work">
+    <h2 id="work">العمل</h2>
+    <ul class="list">
+      <li><a class="app" href="silver/">
+        <span class="ico"><img src="silver/icon-192.png" alt="" width="56" height="56"></span>
+        <span class="txt"><span class="name">سيلفر</span><span class="desc">مبيعات ومخزون وعملاء ومصروفات وقروض المتجر</span><span class="pwa">يُثبَّت على الجوال</span></span>
+      </a></li>
+      <li><a class="app" href="villa/">
+        <span class="ico"><img src="villa/icon-192.png" alt="" width="56" height="56"></span>
+        <span class="txt"><span class="name">فلل المعبيلة 6</span><span class="desc">مصاريف بناء الفلل: المواد والعمال والفواتير</span><span class="pwa">يُثبَّت على الجوال</span></span>
+      </a></li>
+      <li><a class="app" href="wps/">
+        <span class="ico" style="background:#2b3a6b"><svg viewBox="0 0 24 24" fill="none" stroke="#c9a24e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></span>
+        <span class="txt"><span class="name">رواتب WPS</span><span class="desc">تجهيز ملف رواتب نظام حماية الأجور لبنك مسقط</span></span>
+      </a></li>
+      <li><a class="app" href="maintenance/">
+        <span class="ico" style="background:#1f4a45"><svg viewBox="0 0 24 24" fill="none" stroke="#e3c27a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.2-.5-.5-2.2z"/><path d="M16 15.5h4.5V20H16zM18.25 17.75h.01"/></svg></span>
+        <span class="txt"><span class="name">سجل صيانة المعدات</span><span class="desc">تسجيل كل زيارة صيانة بمسح ستيكر QR، مع التقارير</span></span>
+      </a></li>
+      <li><a class="app" href="ai/">
+        <span class="ico"><img src="ai/icon-192.png" alt="" width="56" height="56"></span>
+        <span class="txt"><span class="name">المساعد الذكي</span><span class="desc">محادثة مع نماذج الذكاء الاصطناعي عبر خادم OmniRoute</span><span class="pwa">يُثبَّت على الجوال</span></span>
+      </a></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="travel">
+    <h2 id="travel">السفر</h2>
+    <ul class="list">
+      <li><a class="app" href="trip/">
+        <span class="ico"><img src="trip/icon-192.png" alt="" width="56" height="56"></span>
+        <span class="txt"><span class="name">رحلتي: قوانغتشو وبانكوك</span><span class="desc">برنامج الأيام والمصاريف والملاحظات والعملات</span><span class="pwa">يُثبَّت على الجوال</span></span>
+      </a></li>
+      <li><a class="app" href="tour/">
+        <span class="ico"><img src="tour/icon-192.png" alt="" width="56" height="56"></span>
+        <span class="txt"><span class="name">قوانغتشو في يومين</span><span class="desc">جولة بالمترو والمشي مع أسماء الأماكن بالصيني</span></span>
+      </a></li>
+      <li><a class="app" href="guide/ar.html">
+        <span class="ico"><img src="guide/icon-192.png" alt="" width="56" height="56"></span>
+        <span class="txt"><span class="name">أماكن التسوق في قوانغتشو</span><span class="desc">أسواق الجملة يوماً بيوم مع روابط الخرائط</span></span>
+      </a>
+      <span class="alt"><a href="guide/" lang="zh-CN">中文版</a> للمرشد المحلي</span></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>سيلفر وفلل المعبيلة ورحلتي تزامن بياناتها بين أجهزتكم عبر Firebase، وبقية التطبيقات تحفظ بياناتها في المتصفح على الجهاز فقط. <a href="https://github.com/lmkkld82-star/-">المصدر على GitHub</a></p>
+</footer>
+</body>
+</html>

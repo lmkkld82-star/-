@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="المساعد">
 <title>المساعد الذكي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
 <style>
@@ -62,6 +65,14 @@ ol.steps{padding-inline-start:20px;margin:0}
 ol.steps li{margin-bottom:14px}
 pre{direction:ltr;text-align:left;background:#1a2140;color:#e8eaf2;border-radius:12px;padding:10px 12px;margin:6px 0 0;overflow-x:auto;font-size:13px;line-height:1.5;position:relative}
 .copy{font-size:12px;border:0;background:var(--gold-soft);border-radius:8px;padding:3px 10px;margin-top:4px;font-weight:700}
+.msg pre{white-space:pre;margin:8px 0}
+.msg code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+.msg :not(pre)>code{background:rgba(34,48,92,.08);border-radius:6px;padding:1px 5px}
+.me :not(pre)>code{background:rgba(255,255,255,.16)}
+.msg a{color:inherit;text-decoration:underline}
+.msg .h{font-weight:800;display:inline-block;margin-top:4px}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mcopy{border:0;background:none;color:var(--muted);font-size:12px;font-weight:700;padding:0;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -148,9 +159,46 @@ pre{direction:ltr;text-align:left;background:#1a2140;color:#e8eaf2;border-radius
 
   function explain(err){
     const m = String(err && err.message || err);
-    if (/Failed to fetch|NetworkError|Load failed/i.test(m))
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)){
+      let u = null; try{ u = new URL(base()); }catch(e){}
+      if (u && location.protocol==='https:' && u.protocol==='http:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname))
+        return 'المتصفح يمنع عنوان http من صفحة https. شغّل OmniRoute على نفس الجهاز واستخدم http://localhost:20128، أو استخدم رابط https لخادمك.';
       return 'لا يمكن الوصول للخادم. تأكد أن OmniRoute يعمل (في Termux) وأن العنوان صحيح. إن ظهر طلب إذن "الوصول للشبكة المحلية" فاسمح به.';
+    }
     return m;
+  }
+
+  // minimal, safe markdown: everything is escaped first, then a few patterns become tags
+  const escH = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function inline(t){
+    return escH(t)
+      .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+      .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+      .replace(/^(#{1,6})\s+(.+)$/gm, '<span class="h">$2</span>')
+      .replace(/^(\s*)[-*]\s+/gm, '$1• ');
+  }
+  function md(src){
+    const parts = String(src).split('```');
+    return parts.map((p, i) => {
+      if (i % 2 === 0){ // text around code blocks: drop the line breaks that the block itself replaces
+        if (i > 0) p = p.replace(/^\n/, '');
+        if (i < parts.length - 1) p = p.replace(/\n$/, '');
+        return inline(p);
+      }
+      const nl = p.indexOf('\n');
+      const code = nl >= 0 && /^[\w#+.-]*$/.test(p.slice(0, nl).trim()) ? p.slice(nl + 1) : p;
+      return '<pre><code>' + escH(code.replace(/\n$/, '')) + '</code></pre>';
+    }).join('');
+  }
+  function copyText(t){
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    return new Promise((ok, no) => {
+      const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', '');
+      a.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(a); a.select();
+      let done = false; try{ done = document.execCommand('copy'); }catch(e){}
+      a.remove(); done ? ok() : no();
+    });
   }
 
   function render(){
@@ -165,8 +213,14 @@ pre{direction:ltr;text-align:left;background:#1a2140;color:#e8eaf2;border-radius
   function bubble(m){
     const d = document.createElement('div');
     d.className = 'msg ' + (m.role==='user'?'me':'bot') + (m.error?' err':'');
-    d.textContent = m.content;
-    if (m.model){ const s=document.createElement('div'); s.className='meta'; s.textContent=m.model; d.appendChild(s); }
+    if (m.role==='assistant' && !m.error) d.innerHTML = md(m.content); else d.textContent = m.content;
+    if (m.role==='assistant' && !m.error && m.content && m.content!=='…'){
+      const s = document.createElement('div'); s.className = 'meta';
+      if (m.model){ const n = document.createElement('span'); n.textContent = m.model; s.appendChild(n); }
+      const b = document.createElement('button'); b.className = 'mcopy'; b.type = 'button'; b.textContent = 'نسخ';
+      b.onclick = () => copyText(m.content).then(() => { b.textContent = 'تم النسخ ✓'; setTimeout(() => b.textContent = 'نسخ', 1500); }).catch(() => {});
+      s.appendChild(b); d.appendChild(s);
+    }
     return d;
   }
 
@@ -208,7 +262,8 @@ pre{direction:ltr;text-align:left;background:#1a2140;color:#e8eaf2;border-radius
     busy = true; $('send').textContent='إيقاف';
     controller = new AbortController();
     try{
-      const msgs = history.filter(m=>m!==reply && !m.error).map(m=>({role:m.role, content:m.content}));
+      // keep the request inside the model's context: the last 40 messages are enough for a chat
+      const msgs = history.filter(m=>m!==reply && !m.error && m.content).slice(-40).map(m=>({role:m.role, content:m.content}));
       const r = await fetch(base()+'/v1/chat/completions', {
         method:'POST', headers: headers(), signal: controller.signal,
         body: JSON.stringify({model: $('model').value || 'auto', messages: msgs, stream: true})
@@ -219,24 +274,34 @@ pre{direction:ltr;text-align:left;background:#1a2140;color:#e8eaf2;border-radius
       }
       setDot('ok');
       reply.content='';
-      const reader = r.body.getReader(), dec = new TextDecoder(); let buf='';
-      for(;;){
-        const {done, value} = await reader.read(); if (done) break;
-        buf += dec.decode(value, {stream:true});
-        const lines = buf.split('\n'); buf = lines.pop();
-        for (const line of lines){
-          const l = line.trim(); if (!l.startsWith('data:')) continue;
-          const data = l.slice(5).trim(); if (data==='[DONE]') continue;
-          try{
-            const j = JSON.parse(data);
-            const delta = j.choices && j.choices[0] && (j.choices[0].delta||j.choices[0].message);
-            if (delta && delta.content){ reply.content += delta.content; }
-            if (j.model) reply.model = j.model;
-          }catch(e){}
+      const take = j => {
+        if (j.error) throw new Error(j.error.message || (typeof j.error==='string' ? j.error : JSON.stringify(j.error)));
+        const c = j.choices && j.choices[0];
+        const delta = c && (c.delta || c.message);
+        if (delta && typeof delta.content==='string') reply.content += delta.content;
+        if (j.model) reply.model = j.model;
+      };
+      const paint = () => { node.innerHTML = md(reply.content || '…'); $('chat').scrollTop = $('chat').scrollHeight; };
+      if (!r.body || /application\/json/i.test(r.headers.get('content-type')||'')){
+        take(await r.json()); // server answered without streaming
+      } else {
+        const reader = r.body.getReader(), dec = new TextDecoder(); let buf='';
+        const line = raw => {
+          const l = raw.trim(); if (!l.startsWith('data:')) return;
+          const data = l.slice(5).trim(); if (!data || data==='[DONE]') return;
+          let j; try{ j = JSON.parse(data); }catch(e){ return; }
+          take(j);
+        };
+        for(;;){
+          const {done, value} = await reader.read(); if (done) break;
+          buf += dec.decode(value, {stream:true});
+          const lines = buf.split('\n'); buf = lines.pop();
+          lines.forEach(line);
+          paint();
         }
-        node.textContent = reply.content || '…';
-        $('chat').scrollTop = $('chat').scrollHeight;
+        buf += dec.decode(); if (buf) line(buf); // last event may come without a trailing newline
       }
+      paint();
       if (!reply.content) reply.content = '(لا يوجد رد)';
     }catch(e){
       if (e.name==='AbortError'){ reply.content = (reply.content==='…'?'':reply.content) + ' ⏹'; }
@@ -265,12 +330,13 @@ pre{direction:ltr;text-align:left;background:#1a2140;color:#e8eaf2;border-radius
   $('model').onchange = ()=>{ cfg.model=$('model').value; store.set('cfg',cfg); };
   document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{
     const t=b.previousElementSibling.textContent;
-    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='تم النسخ ✓';setTimeout(()=>b.textContent='نسخ',1500);}).catch(()=>{});
+    copyText(t).then(()=>{b.textContent='تم النسخ ✓';setTimeout(()=>b.textContent='نسخ',1500);}).catch(()=>{b.textContent='حدّد النص وانسخه';});
   });
 
   render();
   if (!store.get('seen', false)){ store.set('seen', true); openSheet(); tab(true); }
   loadModels().then(()=>setDot('ok')).catch(()=>setDot('bad'));
+  if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
 </body>
