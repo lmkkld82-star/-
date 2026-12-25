@@ -86,11 +86,11 @@ function viewHome(){setCats('');
   const oth=others();
   main.innerHTML=`
   <section class="hero"><div class="txt"><span class="k">COLLECTION · MMXXVI</span><h1>هدية جاهزة<br>من أول نظرة</h1><p>ساعات وأقلام تُقدَّم في علبها، تختارها في دقيقة وتوصلك داخل عُمان. اطلب من السلة وأكمل معنا على واتساب.</p><div class="cta"><a class="btn gold" href="#/c/all">تسوّق الآن</a><a class="btn line" href="#/gift">ساعدني أختار هدية</a></div></div>
-  <div class="art"><div class="w">${watchSVG(byId('W13'),{label:'ساعة رجالية'})}</div><div class="w w2">${watchSVG(byId('L01'),{label:'ساعة نسائية'})}</div><img class="pen" src="img/P02.webp" alt="قلم في علبة هدية"></div></section>
+  <div class="art"><div class="w">${watchSVG(byId('W13'),{label:'ساعة رجالية'})}</div><div class="w w2">${watchSVG(byId('L01'),{label:'ساعة نسائية'})}</div><img class="pen" src="img/P02.webp?v=3" alt="قلم في علبة هدية"></div></section>
   <div class="tiles">
    ${tile('#/c/men','ساعات رجالية',`${CATALOG.filter(x=>x.kind==='men').length} موديلاً في 4 مجموعات`,pm,`<div style="height:150px">${watchSVG(byId('W20'))}</div>`)}
    ${tile('#/c/ladies','ساعات نسائية',`${CATALOG.filter(x=>x.kind==='ladies').length} موديلاً بإطار مرصّع ومحزّز`,pl,`<div style="height:150px">${watchSVG(byId('L05'))}</div>`)}
-   ${tile('#/c/pen','أقلام',`${CATALOG.filter(x=>x.kind==='pen').length} قلماً في علبة جلدية`,pp,`<img src="img/P11.webp" alt="" loading="lazy">`)}
+   ${tile('#/c/pen','أقلام',`${CATALOG.filter(x=>x.kind==='pen').length} قلماً في علبة جلدية`,pp,`<img src="img/P11.webp?v=3" alt="" loading="lazy">`)}
    ${tile('#/sets','أطقم جاهزة','ساعة وقلم وعلبة، للمعرس والخريج والمدير',null,`<div style="height:150px">${watchSVG(byId('W06'))}</div>`).replace('اطلب السعر','شاهد الأطقم')}
   </div>
   <div class="sec"><h2>الأكثر طلباً</h2><a href="#/c/all">كل القطع ←</a></div><div class="rail">${pick.map(card).join('')}</div>
