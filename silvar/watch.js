@@ -86,7 +86,7 @@ window.watchSVG=function(it,o={}){
     const dr=R-(cs.studs||cs.flute?10:style==='round'?6:7);
     body=bez+`<circle cx="${cx}" cy="${cy}" r="${dr}" fill="url(#${p}d)"/>`+
       (lady&&!roman?diamonds(cx,cy,dr,Z[2]):markers(cx,cy,dr,mk,roman))+
-      (lady||style==='round'?`<rect x="${cx+dr*.55}" y="${cy-5}" width="${dr*.24}" height="10" fill="#f6f3ec" stroke="${Z[2]}" stroke-width=".6"/>`:'')+
+      (!roman&&(lady||style==='round')?`<rect x="${cx+dr*.55}" y="${cy-5}" width="${dr*.24}" height="10" fill="#f6f3ec" stroke="${Z[2]}" stroke-width=".6"/>`:'')+
       hands(cx,cy,dr,handCol,dl.light)+`<rect x="${cx+R-1}" y="${cy-6}" width="8" height="12" rx="3" fill="url(#${p}z)"/>`;
   }
   const sw=lady?(style==='mini'?44:52):style==='tonneau'?60:style==='round'?56:style==='rect'?48:56;
