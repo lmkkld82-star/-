@@ -164,9 +164,11 @@ function viewProduct(id){const it=byId(id);if(!it){main.innerHTML=`<div class="e
   </div>
   ${mate&&priceOf(mate)!=null&&p!=null?`<section class="fbt"><h2 class="serif" style="margin:0 0 12px;font-size:24px">يُشترى معها غالباً</h2><div class="items"><a class="it" href="#/p/${it.id}">${media(it)}</a><span class="plus">+</span><a class="it" href="#/p/${mate.id}">${media(mate)}</a>${box?`<span class="plus">+</span><div class="it">${giftSVG('علبة هدية')}</div>`:''}
    <div class="sum"><div>${esc(it.id)} + ${esc(mate.id)}${box?' + علبتين هدية':''}</div><div class="price">${f3(p+priceOf(mate)+(box?(+box.price)+(+(boxFor(mate)||{price:0}).price):0))}<small>ر.ع</small></div><button class="btn ink" id="fbtB" ${s.state==='out'||stockOf(mate).state==='out'?'disabled':''}>أضف الاثنين للسلة</button></div></div></section>`:''}
-  <div class="sec"><h2>قطع مشابهة</h2><a href="#/c/${it.kind}">الكل ←</a></div><div class="rail">${similar(it).map(card).join('')}</div>`;
+  <div class="sec"><h2>قطع مشابهة</h2><a href="#/c/${it.kind}">الكل ←</a></div><div class="rail">${similar(it).map(card).join('')}</div>
+  <div class="mbuy">${priceHTML(it)}<button class="btn gold" id="addM" ${s.state==='out'||p==null?'disabled':''}>${s.state==='out'?'نفدت الكمية':'أضف إلى السلة'}</button></div>`;
+  document.body.classList.add('pdp-page');
   const qv=$('#qv');$('#qm').onclick=()=>{qty=Math.max(1,qty-1);qv.textContent=qty};$('#qp').onclick=()=>{qty=Math.min(s.n||99,qty+1);qv.textContent=qty};
-  $('#addB').onclick=()=>addToCart(id,qty);
+  $('#addB').onclick=()=>addToCart(id,qty);$('#addM').onclick=()=>addToCart(id,qty);
   $('#buyB').onclick=()=>{addToCart(id,qty,true);location.hash='#/cart'};
   const fb=$('#fbtB');if(fb)fb.onclick=()=>{addToCart(it.id,1,true);addToCart(mate.id,1,true);if(box)cart.forEach(l=>{if(l.id===it.id||l.id===mate.id)l.box=true});save();openDrawer(it.id)};
   const sh=$('#shareB');if(sh)sh.onclick=()=>navigator.share({title:'سيلفار · '+it.name,text:`${it.id} · ${it.name}`,url:location.href}).catch(()=>{});
@@ -223,7 +225,7 @@ function lineHTML(l,compact){const it=byId(l.id);if(!it)return'';const b=boxFor(
   return`<div class="line"><a class="th" href="#/p/${it.id}">${media(it)}</a><div><h3>${it.kind!=='other'?esc(it.id)+' · ':''}${esc(it.name)}</h3><div class="sub">${KIND[it.kind]} · ${priceOf(it)!=null?f3(priceOf(it))+' ر.ع':'السعر عند الطلب'}</div>
    <div class="ctl"><div class="qty"><button data-q="${esc(l.id)}" data-d="-1" aria-label="أقل">−</button><span>${l.qty}</span><button data-q="${esc(l.id)}" data-d="1" aria-label="أكثر">+</button></div>
    ${b?`<label class="gbox"><input type="checkbox" data-box="${esc(l.id)}" ${l.box?'checked':''}> علبة هدية +${f3(+b.price)}</label>`:''}<button class="rm" data-rm="${esc(l.id)}">حذف</button></div></div>
-   <b>${f3(lineTotal(l))}</b></div>`}
+   <b>${f3(lineTotal(l))}<small style="font-weight:400;color:var(--mute)"> ر.ع</small></b></div>`}
 function bindLines(root,after){
   $$('[data-q]',root).forEach(b=>b.onclick=()=>{const l=cart.find(x=>x.id===b.dataset.q);if(!l)return;const it=byId(l.id),s=stockOf(it);const n=l.qty+(+b.dataset.d);if(n<1){cart=cart.filter(x=>x!==l)}else if(s.n!=null&&n>s.n){toast(`المتوفر ${s.n} فقط`);return}else l.qty=n;save();after()});
   $$('[data-rm]',root).forEach(b=>b.onclick=()=>{cart=cart.filter(x=>x.id!==b.dataset.rm);save();after()});
@@ -244,7 +246,7 @@ function viewCart(){setCats('');
    <aside class="summary"><div class="r"><span>القطع (${cart.reduce((a,l)=>a+l.qty,0)})</span><b id="st">${f3(cartTotal())} ر.ع</b></div><div class="r" style="color:var(--mute);font-size:13px"><span>التوصيل</span><span>يُؤكَّد على واتساب</span></div>
     <div class="r tot"><span>المجموع</span><span id="tt">${f3(cartTotal())} ر.ع</span></div>
     <button class="btn wa block" id="send"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>أرسل الطلب على واتساب</button>
-    <p style="font-size:12.5px;color:var(--mute);margin:0">ما ندفع شي هنا. يفتح واتساب برسالة فيها طلبك، ونؤكد معك السعر النهائي والتوصيل وطريقة الدفع.</p></aside></div>`;
+    <p style="font-size:12.5px;color:var(--mute);margin:0">ما فيه دفع في الموقع. يفتح واتساب برسالة فيها طلبك، ونؤكد معك السعر النهائي والتوصيل وطريقة الدفع.</p></aside></div>`;
   bindLines($('#lines'),viewCart);
   $('#send').onclick=()=>{const v=id=>$(id).value.trim();const name=v('#cn'),phone=v('#cp').replace(/\s/g,''),gov=v('#cg'),wil=v('#cw'),note=v('#cnote');const err=$('#coErr');
     if(!name||!gov||!wil||!/^(\+?968)?[279]\d{7}$/.test(phone)){err.textContent=!name?'اكتب الاسم.':!/^(\+?968)?[279]\d{7}$/.test(phone)?'اكتب رقم هاتف عُماني من 8 أرقام.':'اختر المحافظة واكتب الولاية.';err.hidden=false;return}
@@ -282,7 +284,7 @@ function render(soft){const h=location.hash||'#/';const parts=h.slice(2).split('
   if(soft&&($('#drawer').hidden===false||parts[0]==='cart'||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))))return;
   const keepScroll=soft&&h===lastRoute;const y=scrollY;
   if(h!==lastRoute&&!soft)F={cols:[],colors:[],avail:false,sort:F.sort};
-  const r=parts[0];
+  const r=parts[0];document.body.classList.remove('pdp-page');
   if(!r)viewHome();else if(r==='c')viewList(['men','ladies','pen','other','all'].includes(parts[1])?parts[1]:'all',parts[2]||'');else if(r==='search')viewList('all',parts[1]||'');
   else if(r==='p')viewProduct(parts[1]);else if(r==='sets')viewSets();else if(r==='gift')viewGift();else if(r==='cart')viewCart();else if(r==='wish')viewWish();else viewHome();
   if(keepScroll)scrollTo(0,y);else if(!soft){scrollTo(0,0);main.focus({preventScroll:true})}
