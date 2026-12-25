@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سيلفار · ساعات وأقلام للهدايا</title>
+<meta name="description" content="متجر سيلفار: ساعات رجالية ونسائية وأقلام هدايا في علب جاهزة، والطلب عبر واتساب داخل عُمان.">
+<meta name="theme-color" content="#151413">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<div class="strip"><span>نوصل داخل عُمان</span><span class="dot">·</span><span>علبة هدية متاحة لكل قطعة</span><span class="dot">·</span><span id="live" class="live" title="الأسعار والمخزون من متجر سيلفار مباشرة"><i></i>الأسعار محدّثة</span></div>
+<header class="hdr">
+  <div class="bar">
+    <a href="#/" class="brand" aria-label="سيلفار، الصفحة الرئيسية"><span class="wm">SILVAR</span><span class="ar">سيلفار</span></a>
+    <form class="search" id="searchForm" role="search">
+      <select id="searchCat" aria-label="القسم"><option value="">الكل</option><option value="men">رجالي</option><option value="ladies">نسائي</option><option value="pen">أقلام</option></select>
+      <input id="q" type="search" placeholder="ابحث برمز القطعة أو اللون… مثل W13 أو أخضر" autocomplete="off" aria-label="بحث">
+      <button aria-label="ابحث"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div class="suggest" id="suggest" hidden></div>
+    </form>
+    <nav class="icons">
+      <a href="#/wish" class="ic" aria-label="المفضلة"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><b id="wishN" hidden></b><span>المفضلة</span></a>
+      <a href="#/cart" class="ic" aria-label="السلة"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 4h2.2l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2L21 8H6.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.4" fill="currentColor"/><circle cx="17.5" cy="20" r="1.4" fill="currentColor"/></svg><b id="cartN" hidden></b><span>السلة</span></a>
+    </nav>
+  </div>
+  <nav class="cats" aria-label="الأقسام">
+    <a href="#/c/all">كل القطع</a><a href="#/c/men">ساعات رجالية</a><a href="#/c/ladies">ساعات نسائية</a><a href="#/c/pen">أقلام</a><a href="#/sets">أطقم جاهزة</a><a href="#/gift" class="hl">مُنسّق الهدية</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer class="ftr">
+  <div class="fwrap">
+    <div><span class="wm">SILVAR</span><p>ساعات وأقلام تُقدَّم في علبها، لهدية جاهزة من أول نظرة.</p></div>
+    <div><h4>تسوّق</h4><a href="#/c/men">ساعات رجالية</a><a href="#/c/ladies">ساعات نسائية</a><a href="#/c/pen">أقلام</a><a href="#/gift">مُنسّق الهدية</a></div>
+    <div><h4>تواصل</h4><a href="https://wa.me/96894949296" target="_blank" rel="noopener">واتساب <bdi dir="ltr">+968 9494 9296</bdi></a><a href="https://instagram.com/silvar.om" target="_blank" rel="noopener">إنستغرام <bdi dir="ltr">@silvar.om</bdi></a></div>
+  </div>
+  <p class="fine">صور الساعات رسوم توضيحية للون والشكل، ونرسل لك صور القطعة الحقيقية على واتساب قبل التأكيد. الأسعار بالريال العُماني.</p>
+</footer>
+<div class="drawer" id="drawer" hidden><div class="scrim" data-close></div><aside class="panel" role="dialog" aria-modal="true" aria-label="السلة"><div id="drawerBody"></div></aside></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="catalog.js"></script>
+<script src="watch.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
